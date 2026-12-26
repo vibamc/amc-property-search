@@ -3,6 +3,8 @@
 import json
 import re
 import subprocess
+import shutil
+import tempfile
 from datetime import date, datetime
 from pathlib import Path
 
@@ -37,7 +39,11 @@ def clean(value):
 
 def main():
     source = latest_excel()
-    wb = load_workbook(source, data_only=True, read_only=True)
+    # Normalize the filename suffix before openpyxl validates the workbook path.
+    with tempfile.TemporaryDirectory() as temp_dir:
+        normalized_source = Path(temp_dir) / 'source.xlsx'
+        shutil.copyfile(source, normalized_source)
+        wb = load_workbook(normalized_source, data_only=True, read_only=True)
     if "Data" not in wb.sheetnames:
         raise SystemExit(f"Không tìm thấy sheet Data trong {source.name}.")
     ws = wb["Data"]
