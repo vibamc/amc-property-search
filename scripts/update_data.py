@@ -14,9 +14,11 @@ ROOT = Path(__file__).resolve().parents[1]
 HTML = ROOT / "index.html"
 
 def latest_excel():
-    files = subprocess.check_output(
-        ["git", "ls-files", "*.xlsx"], cwd=ROOT, text=True
-    ).splitlines()
+    raw_files = subprocess.check_output(
+        ["git", "-c", "core.quotepath=false", "ls-files", "-z", "*.xlsx"],
+        cwd=ROOT,
+    )
+    files = [name.decode("utf-8") for name in raw_files.split(bytes([0])) if name]
     if not files:
         raise SystemExit("Không tìm thấy file Excel .xlsx trong repository.")
     ranked = []
