@@ -127,9 +127,9 @@ $("exportBtn").addEventListener("click",()=>downloadCSV(filtered(),"AMC_ket_qua_
 $("exportFavBtn").addEventListener("click",()=>downloadCSV(DATA.filter(x=>favorites.has(x.id)),"AMC_tai_san_yeu_thich.csv"));
 async function enterApp(session){
   $("loginMessage").textContent="Đang xác thực quyền truy cập...";
-  const roleRes=await sb.rpc("current_user_role");
+  const roleRes=await sb.from("user_roles").select("role").eq("user_id",session.user.id).single();
   if(roleRes.error||!roleRes.data){await sb.auth.signOut();$("loginMessage").textContent="Tài khoản chưa được cấp quyền. Liên hệ Admin.";return;}
-  userRole=roleRes.data;
+  userRole=roleRes.data.role;
   const source=userRole==="admin"?"properties":"guest_properties";
   const result=await sb.from(source).select("*").order("province",{ascending:true});
   if(result.error){$("loginMessage").textContent="Không tải được dữ liệu: "+result.error.message;return;}
