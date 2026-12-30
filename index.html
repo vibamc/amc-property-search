@@ -11,7 +11,7 @@
 header{background:linear-gradient(120deg,#142d4e,#24496f);color:#fff;padding:19px max(16px,calc((100vw - 1320px)/2));border-bottom:4px solid var(--gold)}
 .headrow{max-width:1320px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{font-size:clamp(21px,3vw,29px);font-weight:850;letter-spacing:.2px}.subtitle{font-size:12px;color:#dce7f4;margin-top:3px}
 .install{background:#fff;color:var(--navy);border:0;border-radius:9px;padding:10px 13px;font-weight:750;cursor:pointer;white-space:nowrap}
-main{max-width:1320px;margin:18px auto;padding:0 16px 35px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:14px}.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 8px #17365d0a}.stat{padding:12px 15px}.stat b{display:block;color:var(--navy);font-size:24px}.stat span{font-size:12px;color:var(--muted)}
+main{max-width:1320px;margin:18px auto;padding:0 16px 35px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:14px}.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 8px #17365d0a}.stat{padding:12px 15px}.stat b{display:block;color:var(--navy);font-size:24px}.stat span{font-size:12px;color:var(--muted)}.stat .stat-extra{display:block;margin-top:5px;color:#b42318;font-weight:800;font-size:13px}
 .panel{padding:15px;margin-bottom:14px}.panel h2{font-size:16px;color:var(--navy);margin:0 0 12px}.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
 .field label{display:block;font-size:12px;font-weight:750;color:#475569;margin:0 0 5px}input,select{width:100%;height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:0 10px;background:#fff;color:var(--ink);font:inherit;min-width:0}input:focus,select:focus{outline:2px solid #a8c5e5;border-color:#527ca8}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button{font:inherit}.btn{border:0;border-radius:9px;padding:9px 13px;font-weight:750;cursor:pointer}.primary{background:var(--navy);color:white}.secondary{background:#e8eef5;color:var(--navy)}.gold{background:#f7e8bd;color:#694b08}.ghost{background:#fff;border:1px solid var(--line);color:var(--navy)}
@@ -30,7 +30,7 @@ dialog{border:0;border-radius:16px;padding:0;width:min(650px,calc(100% - 24px));
 <header><div class="headrow"><div><div class="brand">AMC PROPERTY SEARCH</div><div class="subtitle">HỆ THỐNG TRA CỨU & LỰA CHỌN TÀI SẢN</div></div><button class="install" id="installBtn" hidden>＋ Cài ứng dụng</button></div></header>
 <main>
 <div class="notice"><b>Lưu ý:</b> Ai có đường link đều có thể xem dữ liệu. Tài sản yêu thích được lưu riêng trên trình duyệt/thiết bị hiện tại, không tự đồng bộ sang thiết bị khác.</div>
-<section class="stats"><div class="stat"><b id="totalCount">—</b><span>Tổng tài sản</span></div><div class="stat"><b id="provinceCount">—</b><span>Tỉnh / thành phố</span></div><div class="stat"><b id="favoriteCount">0</b><span>Tài sản yêu thích</span></div></section>
+<section class="stats"><div class="stat"><b id="totalCount">—</b><span>Tổng tài sản</span><span class="stat-extra" id="valuationTotal">Tổng giá trị định giá: —</span></div><div class="stat"><b id="provinceCount">—</b><span>Tỉnh / thành phố</span></div><div class="stat"><b id="favoriteCount">0</b><span>Tài sản yêu thích</span></div></section>
 <section class="panel"><h2>Bộ lọc tra cứu</h2><div class="filters">
 <div class="field"><label for="province">Tỉnh / Thành phố</label><select id="province"></select></div>
 <div class="field"><label for="team">Miền quản lý</label><select id="team"></select></div>
@@ -62,7 +62,8 @@ const money=s=>{let n=num(s);return n===null?(s||"Chưa có giá"):new Intl.Numb
 const areaFmt=s=>{let n=num(s);return n===null?(s||"—"):new Intl.NumberFormat("vi-VN",{maximumFractionDigits:2}).format(n)+" m²"};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function saveFavorites(){try{localStorage.setItem(STORE_KEY,JSON.stringify([...favorites]));}catch(e){alert("Trình duyệt không cho phép lưu yêu thích. Hãy bật lưu trữ trang web.");}updateFavCounts();}
-function updateFavCounts(){$("favoriteCount").textContent=favorites.size;$("viewCount").textContent=favorites.size+" mục đã lưu";}
+function updateFavCounts(){const matched=filtered();$("favoriteCount").textContent=matched.filter(x=>favorites.has(x.id)).length.toLocaleString("vi-VN");$("viewCount").textContent=favorites.size.toLocaleString("vi-VN")+" mục đã lưu";}
+function updateStats(rows){$("totalCount").textContent=rows.length.toLocaleString("vi-VN");$("provinceCount").textContent=uniq(rows.map(x=>x.province)).length.toLocaleString("vi-VN");const total=rows.reduce((sum,x)=>sum+(num(x.valuation)||0),0);$("valuationTotal").textContent="Tổng giá trị định giá: "+(total/1e9).toLocaleString("vi-VN",{maximumFractionDigits:2})+" tỷ";$("favoriteCount").textContent=rows.filter(x=>favorites.has(x.id)).length.toLocaleString("vi-VN");}
 function fill(id,items,label,keep=true){const el=$(id),old=keep?el.value:"";el.innerHTML="";const op=document.createElement("option");op.value="";op.textContent=label;el.append(op);items.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;el.append(o)});if(items.includes(old))el.value=old;}
 const FILTER_IDS=["province","team","sale","district"];
 const FILTER_FIELD={province:"province",team:"team",sale:"sale",district:"district"};
@@ -103,7 +104,7 @@ $("modalFav").addEventListener("click",()=>{if(currentAsset){toggleFavorite(curr
 async function shareAsset(){if(!currentAsset)return;const x=DATA.find(a=>a.id===currentAsset),u=new URL(location.href);u.searchParams.set("asset",currentAsset);const text=`${x.customer} · ${x.province} · ${money(x.price)}\n${u.href}`;
 try{if(navigator.share)await navigator.share({title:"Tài sản AMC",text,url:u.href});else{await navigator.clipboard.writeText(text);alert("Đã sao chép đường link tài sản.");}}catch(e){}}
 $("shareBtn").addEventListener("click",shareAsset);
-function render(){let rows=filtered();if(activeView==="fav")rows=rows.filter(x=>favorites.has(x.id));
+function render(){const matched=filtered();updateStats(matched);let rows=matched;if(activeView==="fav")rows=rows.filter(x=>favorites.has(x.id));
 $("resultCount").textContent=`${rows.length.toLocaleString("vi-VN")} tài sản ${activeView==="fav"?"yêu thích":"phù hợp"}`;
 $("tbody").innerHTML=rows.length?rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.province)}</td><td>${esc(x.district)}</td><td>${esc(x.ward)}</td><td><button class="linkbtn" data-detail="${x.id}">${esc(x.customer||"Chưa có tên")}</button></td><td>${esc(x.parcel||"—")}</td><td class="area">${esc(areaFmt(x.area))}</td><td class="price">${esc(money(x.price))}</td><td class="sale">${esc(x.sale||"—")}</td><td><button class="fav ${favorites.has(x.id)?"on":""}" data-fav="${x.id}" aria-label="Yêu thích">${favorites.has(x.id)?"♥":"♡"}</button></td></tr>`).join(""):`<tr><td colspan="10" class="empty">Không tìm thấy tài sản phù hợp.</td></tr>`;
 $("cards").innerHTML=rows.length?rows.map((x,i)=>`<article class="card"><div class="cardtop"><div><h3>${i+1}. ${esc(x.customer||"Chưa có tên")}</h3><p>${esc(x.province)} · ${esc(x.district)} · ${esc(x.ward)}</p></div><div class="price">${esc(money(x.price))}</div></div><p><b>Thửa đất:</b> ${esc(x.parcel||"—")} · <b>Diện tích:</b> ${esc(areaFmt(x.area))}</p><p><b>Sale:</b> ${esc(x.sale||"—")} · <b>Miền:</b> ${esc(x.team||"—")}</p><div class="card-actions"><button class="btn secondary" data-detail="${x.id}">Xem chi tiết</button><button class="fav ${favorites.has(x.id)?"on":""}" data-fav="${x.id}">${favorites.has(x.id)?"♥ Đã lưu":"♡ Yêu thích"}</button></div></article>`).join(""):`<div class="empty">${activeView==="fav"?"Bạn chưa lưu tài sản yêu thích nào.":"Không tìm thấy tài sản phù hợp."}</div>`;
@@ -117,7 +118,6 @@ let csv=[cols,...rows.map((x,i)=>keys.map(k=>k==="n"?i+1:(x[k]??"")))].map(r=>r.
 let blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
 $("exportBtn").addEventListener("click",()=>downloadCSV(filtered(),"AMC_ket_qua_tra_cuu.csv"));
 $("exportFavBtn").addEventListener("click",()=>downloadCSV(DATA.filter(x=>favorites.has(x.id)),"AMC_tai_san_yeu_thich.csv"));
-$("totalCount").textContent=DATA.length.toLocaleString("vi-VN");$("provinceCount").textContent=uniq(DATA.map(x=>x.province)).length.toLocaleString("vi-VN");
 refreshFilters();render();
 const shared=new URL(location.href).searchParams.get("asset");if(shared)showDetail(shared,false);
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installBtn").hidden=false;});
