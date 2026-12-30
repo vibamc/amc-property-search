@@ -1,59 +1,14 @@
-name: Update AMC property website
+name: Secure AMC property data update
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - '**.xlsx'
-      - 'scripts/update_data.py'
-      - '.github/workflows/update-site.yml'
   workflow_dispatch:
 
 permissions:
-  contents: write
-
-concurrency:
-  group: update-amc-property-site
-  cancel-in-progress: false
+  contents: read
 
 jobs:
-  update-site:
+  notice:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Install Excel reader
-        run: python -m pip install --disable-pip-version-check openpyxl
-      - name: Update embedded website data
-        run: python scripts/update_data.py
-      - name: Refresh PWA cache version
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import re
-          p = Path('service-worker.js')
-          s = p.read_text(encoding='utf-8')
-          s, n = re.subn(r'(const CACHE="[^"]*-v)(\d+)(")', lambda m: f"{m.group(1)}{int(m.group(2)) + 1}{m.group(3)}", s, count=1)
-          if n != 1:
-              raise SystemExit('Could not update service worker cache version')
-          p.write_text(s, encoding='utf-8')
-          PY
-      - name: Commit updated website
-        run: |
-          if git diff --quiet -- index.html service-worker.js; then
-            echo "Website data is already up to date."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html service-worker.js
-          git commit -m "Automatically update website data from Excel"
-          git push origin HEAD:main
+      - name: Explain secure import requirement
+        run: echo "Excel-to-Supabase sync must use a server-side secret; this workflow does not embed private data in the public website."
