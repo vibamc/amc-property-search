@@ -30,7 +30,7 @@ dialog{border:0;border-radius:16px;padding:0;width:min(650px,calc(100% - 24px));
 <header><div class="headrow"><div><div class="brand">AMC PROPERTY SEARCH</div><div class="subtitle">HỆ THỐNG TRA CỨU & LỰA CHỌN TÀI SẢN</div></div><button class="install" id="installBtn" hidden>＋ Cài ứng dụng</button></div></header>
 <main>
 <div class="notice"><b>Lưu ý:</b> Ai có đường link đều có thể xem dữ liệu. Tài sản yêu thích được lưu riêng trên trình duyệt/thiết bị hiện tại, không tự đồng bộ sang thiết bị khác.</div>
-<section class="stats"><div class="stat"><b id="totalCount">—</b><span>Tổng tài sản</span><span class="stat-extra" id="valuationTotal">Tổng giá trị định giá: —</span></div><div class="stat"><b id="provinceCount">—</b><span>Tỉnh / thành phố</span></div><div class="stat"><b id="favoriteCount">0</b><span>Tài sản yêu thích</span></div></section>
+<section class="stats"><div class="stat"><b id="totalCount">—</b><span>Tổng tài sản</span><span class="stat-extra" id="valuationTotal">GTĐG: —</span></div><div class="stat"><b id="provinceCount">—</b><span>Tỉnh / thành phố</span></div><div class="stat"><b id="favoriteCount">0</b><span>Tài sản yêu thích</span></div></section>
 <section class="panel"><h2>Bộ lọc tra cứu</h2><div class="filters">
 <div class="field"><label for="province">Tỉnh / Thành phố</label><select id="province"></select></div>
 <div class="field"><label for="team">Miền quản lý</label><select id="team"></select></div>
@@ -63,7 +63,7 @@ const areaFmt=s=>{let n=num(s);return n===null?(s||"—"):new Intl.NumberFormat(
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function saveFavorites(){try{localStorage.setItem(STORE_KEY,JSON.stringify([...favorites]));}catch(e){alert("Trình duyệt không cho phép lưu yêu thích. Hãy bật lưu trữ trang web.");}updateFavCounts();}
 function updateFavCounts(){const matched=filtered();$("favoriteCount").textContent=matched.filter(x=>favorites.has(x.id)).length.toLocaleString("vi-VN");$("viewCount").textContent=favorites.size.toLocaleString("vi-VN")+" mục đã lưu";}
-function updateStats(rows){$("totalCount").textContent=rows.length.toLocaleString("vi-VN");$("provinceCount").textContent=uniq(rows.map(x=>x.province)).length.toLocaleString("vi-VN");const total=rows.reduce((sum,x)=>sum+(num(x.valuation)||0),0);$("valuationTotal").textContent="Tổng giá trị định giá: "+(total/1e9).toLocaleString("vi-VN",{maximumFractionDigits:2})+" tỷ";$("favoriteCount").textContent=rows.filter(x=>favorites.has(x.id)).length.toLocaleString("vi-VN");}
+function updateStats(rows){$("totalCount").textContent=rows.length.toLocaleString("vi-VN");$("provinceCount").textContent=uniq(rows.map(x=>x.province)).length.toLocaleString("vi-VN");const total=rows.reduce((sum,x)=>sum+(num(x.valuation)||0),0);$("valuationTotal").textContent="GTĐG: "+(total/1e9).toLocaleString("vi-VN",{maximumFractionDigits:2})+" tỷ";$("favoriteCount").textContent=rows.filter(x=>favorites.has(x.id)).length.toLocaleString("vi-VN");}
 function fill(id,items,label,keep=true){const el=$(id),old=keep?el.value:"";el.innerHTML="";const op=document.createElement("option");op.value="";op.textContent=label;el.append(op);items.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;el.append(o)});if(items.includes(old))el.value=old;}
 const FILTER_IDS=["province","team","sale","district"];
 const FILTER_FIELD={province:"province",team:"team",sale:"sale",district:"district"};
