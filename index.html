@@ -28,8 +28,8 @@ dialog{border:0;border-radius:16px;padding:0;width:min(650px,calc(100% - 24px));
 @media(max-width:380px){.filters{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.detail-grid{grid-template-columns:1fr}}
 </style></head>
 <body>
-<header><div class="headrow"><div><div class="brand">AMC PROPERTY SEARCH</div><div class="subtitle">HỆ THỐNG TRA CỨU & LỰA CHỌN TÀI SẢN</div></div><div style="display:flex;gap:8px;align-items:center"><span id="roleLabel" class="subtitle"></span><button class="install" id="logoutBtn" hidden>Đăng xuất</button><button class="install" id="installBtn" hidden>＋ Cài ứng dụng</button></div></div></header>
-<section id="loginPanel" class="panel" style="max-width:440px;margin:28px auto;padding:22px"><h2>Đăng nhập AMC Property Search</h2><form id="loginForm"><div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="username" required></div><div class="field" style="margin-top:10px"><label for="loginPassword">Mật khẩu</label><input id="loginPassword" type="password" autocomplete="current-password" required></div><div class="actions"><button class="btn primary" type="submit">Đăng nhập</button></div><p id="loginMessage" class="hint" role="status"></p></form></section>
+<header><div class="headrow"><div><div class="brand">AMC PROPERTY SEARCH</div><div class="subtitle">HỆ THỐNG TRA CỨU & LỰA CHỌN TÀI SẢN</div></div><div style="display:flex;gap:8px;align-items:center"><span id="roleLabel" class="subtitle"></span><button class="install" id="adminLoginBtn">Đăng nhập Admin</button><button class="install" id="logoutBtn" hidden>Đăng xuất</button><button class="install" id="installBtn" hidden>＋ Cài ứng dụng</button></div></div></header>
+<section id="loginPanel" class="panel" hidden style="max-width:440px;margin:28px auto;padding:22px"><h2>Đăng nhập AMC Property Search</h2><form id="loginForm"><div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="username" required></div><div class="field" style="margin-top:10px"><label for="loginPassword">Mật khẩu</label><input id="loginPassword" type="password" autocomplete="current-password" required></div><div class="actions"><button class="btn primary" type="submit">Đăng nhập</button></div><p id="loginMessage" class="hint" role="status"></p></form></section>
 <section id="resetPanel" class="panel" style="display:none;max-width:440px;margin:28px auto;padding:22px"><h2>Đặt mật khẩu mới</h2><form id="resetForm"><div class="field"><label for="newPassword">Mật khẩu mới</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required></div><div class="field" style="margin-top:10px"><label for="confirmPassword">Nhập lại mật khẩu mới</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></div><div class="actions"><button class="btn primary" type="submit">Lưu mật khẩu mới</button></div><p id="resetMessage" class="hint" role="status"></p></form></section>
 <main id="appMain" hidden>
 <div class="notice"><b>Lưu ý:</b> Chỉ tài khoản được cấp quyền mới có thể đăng nhập. Khách chỉ xem thông tin chào bán; Admin được xem đầy đủ dữ liệu nội bộ.</div>
@@ -126,6 +126,19 @@ let csv=[cols,...rows.map((x,i)=>keys.map(k=>k==="n"?i+1:(x[k]??"")))].map(r=>r.
 let blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
 $("exportBtn").addEventListener("click",()=>downloadCSV(filtered(),"AMC_ket_qua_tra_cuu.csv"));
 $("exportFavBtn").addEventListener("click",()=>downloadCSV(DATA.filter(x=>favorites.has(x.id)),"AMC_tai_san_yeu_thich.csv"));
+async function loadPublicGuest(){
+  userRole="guest";
+  const result=await sb.from("guest_properties").select("*").order("province",{ascending:true});
+  if(result.error){$("loginPanel").hidden=false;$("loginMessage").textContent="Không tải được dữ liệu công khai: "+result.error.message;return;}
+  DATA=(result.data||[]).map(x=>({...x,valuationDate:x.valuation_date,receivedDate:x.received_date}));
+  document.body.classList.add("guest-mode");
+  $("loginPanel").hidden=true;$("appMain").hidden=false;$("appFooter").hidden=false;
+  $("logoutBtn").hidden=true;$("adminLoginBtn").hidden=false;
+  $("roleLabel").textContent="Chế độ khách";
+  $("team").closest(".field").style.display="none";$("sale").closest(".field").style.display="none";
+  refreshFilters();render();
+  const shared=new URL(location.href).searchParams.get("asset");if(shared)showDetail(shared,false);
+}
 async function enterApp(session){
   $("loginMessage").textContent="Đang xác thực quyền truy cập...";
   const roleRes=await sb.from("user_roles").select("role").eq("user_id",session.user.id).single();
@@ -148,8 +161,9 @@ let passwordRecoveryMode=false;
 function showPasswordReset(){passwordRecoveryMode=true;$("loginPanel").style.display="none";$("resetPanel").style.display="block";$("resetMessage").textContent="Liên kết hợp lệ. Hãy nhập mật khẩu mới (ít nhất 8 ký tự).";}
 sb.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){showPasswordReset();}else if(event==="SIGNED_IN"&&session&&!passwordRecoveryMode){enterApp(session);}});
 $("resetForm").addEventListener("submit",async e=>{e.preventDefault();const p=$("newPassword").value,q=$("confirmPassword").value;if(p.length<8){$("resetMessage").textContent="Mật khẩu cần ít nhất 8 ký tự.";return;}if(p!==q){$("resetMessage").textContent="Hai mật khẩu chưa trùng khớp.";return;}$("resetMessage").textContent="Đang cập nhật mật khẩu...";const {error}=await sb.auth.updateUser({password:p});if(error){$("resetMessage").textContent="Không cập nhật được mật khẩu: "+error.message;return;}await sb.auth.signOut();passwordRecoveryMode=false;$("resetPanel").style.display="none";$("loginPanel").style.display="block";$("loginMessage").textContent="Đã đặt mật khẩu mới. Bạn có thể đăng nhập.";$("resetForm").reset();});
+$("adminLoginBtn").addEventListener("click",()=>{$("loginPanel").hidden=false;$("appMain").hidden=true;$("appFooter").hidden=true;$("loginMessage").textContent="Đăng nhập bằng tài khoản Admin để xem dữ liệu nội bộ.";});
 $("logoutBtn").addEventListener("click",async()=>{await sb.auth.signOut();location.reload();});
-sb.auth.getSession().then(({data})=>{if(data.session)enterApp(data.session);});
+sb.auth.getSession().then(({data})=>{if(data.session)enterApp(data.session);else loadPublicGuest();});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installBtn").hidden=false;});
 $("installBtn").addEventListener("click",async()=>{if(!deferredInstall){alert("Hãy dùng chức năng Thêm vào màn hình chính trong trình duyệt.");return;}deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("installBtn").hidden=true;});
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
