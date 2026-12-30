@@ -133,7 +133,7 @@ async function enterApp(session){
   const source=userRole==="admin"?"properties":"guest_properties";
   const result=await sb.from(source).select("*").order("province",{ascending:true});
   if(result.error){$("loginMessage").textContent="Không tải được dữ liệu: "+result.error.message;return;}
-  DATA=result.data||[];
+  DATA=(result.data||[]).map(x=>({...x,valuationDate:x.valuation_date,receivedDate:x.received_date}));
   document.body.classList.toggle("guest-mode",userRole!=="admin");
   $("loginPanel").hidden=true;$("appMain").hidden=false;$("appFooter").hidden=false;$("logoutBtn").hidden=false;
   $("roleLabel").textContent=userRole==="admin"?"Đang đăng nhập: Admin":"Đang đăng nhập: Khách";
