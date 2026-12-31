@@ -65,7 +65,8 @@ let DATA=[];
 const SUPABASE_URL="https://lxnunfgmdeajjmaedmrl.supabase.co";
 const SUPABASE_KEY="sb_publishable_YJyHuRVlS5BIHP4iWc_MdQ_znXhS1CT";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let userRole=null;\nlet pendingExcelRows=[];
+let userRole=null;
+let pendingExcelRows=[];
 /* Chuẩn hóa tên tỉnh: bỏ khác biệt hoa/thường, dấu và khoảng trắng */
 const provinceKey=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLocaleLowerCase("vi").replace(/\s+/g," ").trim();
 DATA.forEach(x=>{if(provinceKey(x.province)==="binh duong")x.province="Bình Dương";});
@@ -118,7 +119,8 @@ $("detailDialog").showModal();}
 function closeDetail(){if($("detailDialog").open)$("detailDialog").close();currentAsset=null;const u=new URL(location.href);u.searchParams.delete("asset");history.replaceState({}, "",u);}
 $("closeModal").addEventListener("click",closeDetail);$("detailDialog").addEventListener("click",e=>{if(e.target===$("detailDialog"))closeDetail();});
 $("modalFav").addEventListener("click",()=>{if(currentAsset){toggleFavorite(currentAsset);$("modalFav").textContent=favorites.has(currentAsset)?"♥ Đã yêu thích":"♡ Thêm yêu thích";}});
-async function shareAsset(){if(!currentAsset)return;const x=DATA.find(a=>a.id===currentAsset),u=new URL(location.href);u.searchParams.set("asset",currentAsset);const text=`${x.customer} · ${x.province} · ${money(x.price)}\n${u.href}`;
+async function shareAsset(){if(!currentAsset)return;const x=DATA.find(a=>a.id===currentAsset),u=new URL(location.href);u.searchParams.set("asset",currentAsset);const text=`${x.customer} · ${x.province} · ${money(x.price)}
+${u.href}`;
 try{if(navigator.share)await navigator.share({title:"Tài sản AMC",text,url:u.href});else{await navigator.clipboard.writeText(text);alert("Đã sao chép đường link tài sản.");}}catch(e){}}
 $("shareBtn").addEventListener("click",shareAsset);
 function render(){const matched=filtered();updateStats(matched);let rows=matched;if(activeView==="fav")rows=rows.filter(x=>favorites.has(x.id));
@@ -131,7 +133,8 @@ $("favTab").addEventListener("click",()=>{activeView="fav";$("favTab").classList
 $("resetBtn").addEventListener("click",()=>{["province","team","sale","district","keyword","minArea","maxArea","minPrice","maxPrice"].forEach(id=>$(id).value="");refreshFilters();render();});
 function downloadCSV(rows,name){let cols=userRole==="admin"?["STT","Tỉnh/Thành phố","Quận/Huyện","Phường/Xã","Tên khách hàng","Thửa đất số","Diện tích","Giá chào bán","GTĐG","Ngày định giá","Số thông báo","Ngày AMC nhận TS","Nguồn TS","Miền","Sale"]:["STT","Tỉnh/Thành phố","Quận/Huyện","Phường/Xã","Tên khách hàng","Thửa đất số","Diện tích","Giá chào bán"];
 let keys=userRole==="admin"?["n","province","district","ward","customer","parcel","area","price","valuation","valuationDate","notice","receivedDate","source","team","sale"]:["n","province","district","ward","customer","parcel","area","price"];
-let csv=[cols,...rows.map((x,i)=>keys.map(k=>k==="n"?i+1:(x[k]??"")))].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+let csv=[cols,...rows.map((x,i)=>keys.map(k=>k==="n"?i+1:(x[k]??"")))].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r
+");
 let blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
 $("exportBtn").addEventListener("click",()=>downloadCSV(filtered(),"AMC_ket_qua_tra_cuu.csv"));
 $("exportFavBtn").addEventListener("click",()=>downloadCSV(DATA.filter(x=>favorites.has(x.id)),"AMC_tai_san_yeu_thich.csv"));
@@ -143,7 +146,8 @@ async function loadPublicGuest(){
   document.body.classList.add("guest-mode");
   $("loginPanel").hidden=true;$("appMain").hidden=false;$("appFooter").hidden=false;
   $("logoutBtn").hidden=true;$("adminLoginBtn").hidden=false;
-  $("roleLabel").textContent="Chế độ khách";\n  $("excelImportPanel").hidden=true;
+  $("roleLabel").textContent="Chế độ khách";
+  $("excelImportPanel").hidden=true;
   $("team").closest(".field").style.display="none";$("sale").closest(".field").style.display="none";
   refreshFilters();render();
   const shared=new URL(location.href).searchParams.get("asset");if(shared)showDetail(shared,false);
@@ -159,7 +163,8 @@ async function enterApp(session){
   DATA=(result.data||[]).map(x=>({...x,valuationDate:x.valuation_date,receivedDate:x.received_date}));
   document.body.classList.toggle("guest-mode",userRole!=="admin");
   $("loginPanel").hidden=true;$("appMain").hidden=false;$("appFooter").hidden=false;$("logoutBtn").hidden=false;
-  $("roleLabel").textContent=userRole==="admin"?"Đang đăng nhập: Admin":"Đang đăng nhập: Khách";\n  $("excelImportPanel").hidden=userRole!=="admin";
+  $("roleLabel").textContent=userRole==="admin"?"Đang đăng nhập: Admin":"Đang đăng nhập: Khách";
+  $("excelImportPanel").hidden=userRole!=="admin";
   $("team").closest(".field").style.display=userRole==="admin"?"":"none";
   $("sale").closest(".field").style.display=userRole==="admin"?"":"none";
   refreshFilters();render();
@@ -270,5 +275,6 @@ $("uploadExcelBtn").addEventListener("click",async()=>{
   }catch(err){$("excelImportStatus").textContent="Nhập chưa thành công: "+(err.message||String(err));}
   finally{$("previewExcelBtn").disabled=false;$("uploadExcelBtn").disabled=pendingExcelRows.length===0;}
 });
-\nif("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
+
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
 </script></body></html>
