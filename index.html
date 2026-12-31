@@ -182,9 +182,9 @@ async function sendExcelToServer(mode){
  const file=$("excelFile").files[0];if(!file)throw new Error("Hãy chọn file Excel trước.");
  const {data,error}=await sb.auth.getSession();if(error||!data.session)throw new Error("Phiên đăng nhập đã hết hạn. Hãy đăng nhập Admin lại.");
  const form=new FormData();form.append("mode",mode);form.append("file",file,file.name);
- const response=await fetch(SUPABASE_URL+"/functions/v1/import-properties",{method:"POST",headers:{Authorization:"Bearer "+data.session.access_token,apikey:SUPABASE_KEY},body:form});
- let result;try{result=await response.json();}catch(e){throw new Error("Máy chủ trả về phản hồi không hợp lệ.");}
- if(!response.ok||result.error)throw new Error(result.error||("Máy chủ báo lỗi "+response.status));return result;
+ const {data:result,error:invokeError}=await sb.functions.invoke("import-properties",{body:form});
+ if(invokeError){const detail=invokeError.context&&typeof invokeError.context.json==="function"?await invokeError.context.json().catch(()=>null):null;throw new Error(detail?.error||invokeError.message||"Không kết nối được máy chủ nhập Excel.");}
+ if(result?.error)throw new Error(result.error);return result;
 }
 $("previewExcelBtn").addEventListener("click",async()=>{
  pendingExcelRows=[];$("uploadExcelBtn").disabled=true;$("excelPreview").innerHTML="";
