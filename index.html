@@ -33,14 +33,7 @@ dialog{border:0;border-radius:16px;padding:0;width:min(650px,calc(100% - 24px));
 <section id="resetPanel" class="panel" style="display:none;max-width:440px;margin:28px auto;padding:22px"><h2>Đặt mật khẩu mới</h2><form id="resetForm"><div class="field"><label for="newPassword">Mật khẩu mới</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required></div><div class="field" style="margin-top:10px"><label for="confirmPassword">Nhập lại mật khẩu mới</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></div><div class="actions"><button class="btn primary" type="submit">Lưu mật khẩu mới</button></div><p id="resetMessage" class="hint" role="status"></p></form></section>
 <main id="appMain" hidden>
 <div class="notice"><b>Lưu ý:</b> Chỉ tài khoản được cấp quyền mới có thể đăng nhập. Khách chỉ xem thông tin chào bán; Admin được xem đầy đủ dữ liệu nội bộ.</div>
-<section id="excelImportPanel" class="panel" hidden>
-<h2>Nhập dữ liệu Excel (chỉ dành cho Admin)</h2>
-<p class="hint">Chỉ đọc sheet <b>Data</b>; sử dụng <b>Mã KH</b> làm khóa duy nhất. Cột Column1 và các sheet khác sẽ bị bỏ qua. Dữ liệu khách được đồng bộ sau khi lưu.</p>
-<div class="field"><label for="excelFile">Chọn tệp Excel (.xlsx)</label><input id="excelFile" type="file" accept=".xlsx,.xls"></div>
-<div class="actions"><button class="btn secondary" id="previewExcelBtn" type="button">Đọc và kiểm tra file</button><button class="btn primary" id="uploadExcelBtn" type="button" disabled>Nhập dữ liệu vào hệ thống</button></div>
-<div id="excelImportStatus" class="hint" role="status" style="margin-top:10px"></div>
-<div id="excelPreview" style="margin-top:10px;overflow:auto"></div>
-</section>
+<section id="excelImportPanel" class="panel" hidden><h2>Nhập dữ liệu Excel (chỉ dành cho Admin)</h2><p class="hint">Chỉ đọc sheet <b>Data</b>; sử dụng <b>Mã KH</b> làm khóa duy nhất. Cột Column1 và các sheet khác sẽ bị bỏ qua.</p><div class="field"><label for="excelFile">Chọn tệp Excel (.xlsx)</label><input id="excelFile" type="file" accept=".xlsx,.xls"></div><div class="actions"><button class="btn secondary" id="previewExcelBtn" type="button">Đọc và kiểm tra file</button><button class="btn primary" id="uploadExcelBtn" type="button" disabled>Nhập dữ liệu vào hệ thống</button></div><div id="excelImportStatus" class="hint" role="status" style="margin-top:10px"></div><div id="excelPreview" style="margin-top:10px;overflow:auto"></div></section>
 <section class="stats"><div class="stat"><b id="totalCount">—</b><span>Tổng tài sản</span><span class="stat-extra" id="valuationTotal">GTĐG: —</span></div><div class="stat"><b id="provinceCount">—</b><span>Tỉnh / thành phố</span></div><div class="stat"><b id="favoriteCount">0</b><span>Tài sản yêu thích</span></div></section>
 <section class="panel"><h2>Bộ lọc tra cứu</h2><div class="filters">
 <div class="field"><label for="province">Tỉnh / Thành phố</label><select id="province"></select></div>
@@ -119,8 +112,7 @@ $("detailDialog").showModal();}
 function closeDetail(){if($("detailDialog").open)$("detailDialog").close();currentAsset=null;const u=new URL(location.href);u.searchParams.delete("asset");history.replaceState({}, "",u);}
 $("closeModal").addEventListener("click",closeDetail);$("detailDialog").addEventListener("click",e=>{if(e.target===$("detailDialog"))closeDetail();});
 $("modalFav").addEventListener("click",()=>{if(currentAsset){toggleFavorite(currentAsset);$("modalFav").textContent=favorites.has(currentAsset)?"♥ Đã yêu thích":"♡ Thêm yêu thích";}});
-async function shareAsset(){if(!currentAsset)return;const x=DATA.find(a=>a.id===currentAsset),u=new URL(location.href);u.searchParams.set("asset",currentAsset);const text=`${x.customer} · ${x.province} · ${money(x.price)}
-${u.href}`;
+async function shareAsset(){if(!currentAsset)return;const x=DATA.find(a=>a.id===currentAsset),u=new URL(location.href);u.searchParams.set("asset",currentAsset);const text=`${x.customer} · ${x.province} · ${money(x.price)}\n${u.href}`;
 try{if(navigator.share)await navigator.share({title:"Tài sản AMC",text,url:u.href});else{await navigator.clipboard.writeText(text);alert("Đã sao chép đường link tài sản.");}}catch(e){}}
 $("shareBtn").addEventListener("click",shareAsset);
 function render(){const matched=filtered();updateStats(matched);let rows=matched;if(activeView==="fav")rows=rows.filter(x=>favorites.has(x.id));
@@ -133,8 +125,7 @@ $("favTab").addEventListener("click",()=>{activeView="fav";$("favTab").classList
 $("resetBtn").addEventListener("click",()=>{["province","team","sale","district","keyword","minArea","maxArea","minPrice","maxPrice"].forEach(id=>$(id).value="");refreshFilters();render();});
 function downloadCSV(rows,name){let cols=userRole==="admin"?["STT","Tỉnh/Thành phố","Quận/Huyện","Phường/Xã","Tên khách hàng","Thửa đất số","Diện tích","Giá chào bán","GTĐG","Ngày định giá","Số thông báo","Ngày AMC nhận TS","Nguồn TS","Miền","Sale"]:["STT","Tỉnh/Thành phố","Quận/Huyện","Phường/Xã","Tên khách hàng","Thửa đất số","Diện tích","Giá chào bán"];
 let keys=userRole==="admin"?["n","province","district","ward","customer","parcel","area","price","valuation","valuationDate","notice","receivedDate","source","team","sale"]:["n","province","district","ward","customer","parcel","area","price"];
-let csv=[cols,...rows.map((x,i)=>keys.map(k=>k==="n"?i+1:(x[k]??"")))].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r
-");
+let csv=[cols,...rows.map((x,i)=>keys.map(k=>k==="n"?i+1:(x[k]??"")))].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
 let blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
 $("exportBtn").addEventListener("click",()=>downloadCSV(filtered(),"AMC_ket_qua_tra_cuu.csv"));
 $("exportFavBtn").addEventListener("click",()=>downloadCSV(DATA.filter(x=>favorites.has(x.id)),"AMC_tai_san_yeu_thich.csv"));
@@ -181,100 +172,10 @@ sb.auth.getSession().then(({data})=>{if(data.session)enterApp(data.session);else
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installBtn").hidden=false;});
 $("installBtn").addEventListener("click",async()=>{if(!deferredInstall){alert("Hãy dùng chức năng Thêm vào màn hình chính trong trình duyệt.");return;}deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("installBtn").hidden=true;});
 
-function excelCellText(cell,preserveFormat=false){
-  if(!cell || cell.v===undefined || cell.v===null) return "";
-  if(preserveFormat && cell.w!==undefined && cell.w!==null) return String(cell.w).trim();
-  return String(cell.v).trim();
-}
-function excelDate(cell){
-  if(!cell || cell.v===undefined || cell.v===null || cell.v==="") return "";
-  if(cell.t==="d" && cell.v instanceof Date) return cell.v.toISOString().slice(0,10);
-  if(typeof cell.v==="number"){
-    const d=XLSX.SSF.parse_date_code(cell.v);
-    if(d) return String(d.y).padStart(4,"0")+"-"+String(d.m).padStart(2,"0")+"-"+String(d.d).padStart(2,"0");
-  }
-  return excelCellText(cell);
-}
-function readDataSheet(file){
-  return new Promise((resolve,reject)=>{
-    const reader=new FileReader();
-    reader.onerror=()=>reject(new Error("Không đọc được tệp Excel."));
-    reader.onload=e=>{
-      try{
-        const wb=XLSX.read(e.target.result,{type:"array",cellDates:true});
-        const ws=wb.Sheets["Data"];
-        if(!ws) throw new Error("Không tìm thấy sheet có tên chính xác là Data.");
-        const range=XLSX.utils.decode_range(ws["!ref"]||"A1:A1");
-        let headerRow=-1, cols={};
-        const aliases={
-          customer:["Tên khách hàng"],code:["Mã KH"],parcel:["Thửa đất số"],ward:["Phường/Xã"],
-          district:["Quận/Huyện"],province:["Tỉnh/Thành phố"],area:["Diện tích"],
-          valuation:["Giá trị định giá"],notice:["Số thông báo định giá"],valuation_date:["Ngày định giá"],
-          price:["Giá chào bán"],received_date:["Ngày AMC TT/Nhận TS"],source:["Nguồn TS"],team:["Miền"],sale:["Tên Sale"]
-        };
-        for(let r=range.s.r;r<=Math.min(range.e.r,range.s.r+30);r++){
-          const found={};
-          for(let c=range.s.c;c<=range.e.c;c++){
-            const v=excelCellText(ws[XLSX.utils.encode_cell({r,c})]).replace(/\s+/g," ").trim();
-            for(const [key,names] of Object.entries(aliases)) if(names.includes(v)) found[key]=c;
-          }
-          if(found.code!==undefined && found.customer!==undefined){headerRow=r;cols=found;break;}
-        }
-        if(headerRow<0) throw new Error("Không tìm thấy dòng tiêu đề có cột Mã KH và Tên khách hàng trong sheet Data.");
-        const required=["code","customer","parcel","ward","district","province","area","price"];
-        const missing=required.filter(k=>cols[k]===undefined);
-        if(missing.length) throw new Error("Thiếu cột bắt buộc: "+missing.join(", "));
-        const rows=[];
-        for(let r=headerRow+1;r<=range.e.r;r++){
-          const get=k=>cols[k]===undefined?"":excelCellText(ws[XLSX.utils.encode_cell({r,c:cols[k]})],k==="code");
-          const date=k=>cols[k]===undefined?"":excelDate(ws[XLSX.utils.encode_cell({r,c:cols[k]})]);
-          const row={
-            customer_code:get("code"),customer:get("customer"),parcel:get("parcel"),ward:get("ward"),
-            district:get("district"),province:get("province"),area:get("area"),valuation:get("valuation"),
-            notice:get("notice"),valuation_date:date("valuation_date"),price:get("price"),
-            received_date:date("received_date"),source:get("source"),team:get("team"),sale:get("sale")
-          };
-          if(Object.values(row).some(v=>String(v||"").trim()!=="")) rows.push(row);
-        }
-        resolve(rows);
-      }catch(err){reject(err);}
-    };
-    reader.readAsArrayBuffer(file);
-  });
-}
-$("previewExcelBtn").addEventListener("click",async()=>{
-  const file=$("excelFile").files[0];
-  pendingExcelRows=[];$("uploadExcelBtn").disabled=true;$("excelPreview").innerHTML="";
-  if(!file){$("excelImportStatus").textContent="Hãy chọn file Excel trước.";return;}
-  $("excelImportStatus").textContent="Đang đọc riêng sheet Data...";
-  try{
-    const rows=await readDataSheet(file), seen=new Set(), duplicates=new Set(), missing=[];
-    rows.forEach((r,i)=>{const k=String(r.customer_code||"").trim();if(!k)missing.push(i+1);if(seen.has(k))duplicates.add(k);seen.add(k);});
-    if(!rows.length) throw new Error("Sheet Data không có dòng dữ liệu.");
-    if(missing.length||duplicates.size) throw new Error("File có "+missing.length+" dòng thiếu Mã KH và "+duplicates.size+" Mã KH trùng. Chưa thể nhập.");
-    pendingExcelRows=rows;
-    $("excelImportStatus").textContent="Đã đọc "+rows.length.toLocaleString("vi-VN")+" dòng; "+seen.size.toLocaleString("vi-VN")+" Mã KH duy nhất. Không đọc Column1 hoặc sheet khác.";
-    const sample=rows.slice(0,5);
-    $("excelPreview").innerHTML="<b>Xem trước 5/"+rows.length+" dòng</b><div class='table-wrap'><table style='min-width:900px'><thead><tr><th>Mã KH</th><th>Khách hàng</th><th>Thửa đất</th><th>Phường/Xã</th><th>Tỉnh/TP</th><th>Diện tích</th><th>Giá chào bán</th></tr></thead><tbody>"+sample.map(r=>"<tr><td>"+esc(r.customer_code)+"</td><td>"+esc(r.customer)+"</td><td>"+esc(r.parcel)+"</td><td>"+esc(r.ward)+"</td><td>"+esc(r.province)+"</td><td>"+esc(r.area)+"</td><td>"+esc(r.price)+"</td></tr>").join("")+"</tbody></table></div>";
-    $("uploadExcelBtn").disabled=false;
-  }catch(err){$("excelImportStatus").textContent=err.message||"Không thể đọc file.";}
-});
-$("uploadExcelBtn").addEventListener("click",async()=>{
-  if(userRole!=="admin"||!pendingExcelRows.length){$("excelImportStatus").textContent="Bạn cần đăng nhập Admin và kiểm tra file trước.";return;}
-  if(!confirm("Xác nhận nhập "+pendingExcelRows.length+" bất động sản từ sheet Data? Dữ liệu cũ chỉ được ghép theo Mã KH hoặc số thông báo định giá duy nhất; không xóa bản ghi."))return;
-  $("uploadExcelBtn").disabled=true;$("previewExcelBtn").disabled=true;
-  $("excelImportStatus").textContent="Đang nhập dữ liệu lên Supabase...";
-  try{
-    const {data,error}=await sb.functions.invoke("import-properties",{body:{rows:pendingExcelRows}});
-    if(error) throw error;
-    if(!data) throw new Error("Không nhận được kết quả từ máy chủ.");
-    $("excelImportStatus").textContent="Hoàn tất: "+data.inserted+" mới, "+data.updated+" cập nhật, "+data.skipped+" chưa nhập / lỗi.";
-    if(data.errors&&data.errors.length) $("excelPreview").innerHTML="<b>Chi tiết cần kiểm tra</b><ul>"+data.errors.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>";
-    const {data:sessionData}=await sb.auth.getSession();
-    if(sessionData.session) await enterApp(sessionData.session);
-  }catch(err){$("excelImportStatus").textContent="Nhập chưa thành công: "+(err.message||String(err));}
-  finally{$("previewExcelBtn").disabled=false;$("uploadExcelBtn").disabled=pendingExcelRows.length===0;}
-});
-
+function excelCellText(cell,preserveFormat=false){if(!cell||cell.v===undefined||cell.v===null)return "";if(preserveFormat&&cell.w!==undefined&&cell.w!==null)return String(cell.w).trim();return String(cell.v).trim();}
+function excelDate(cell){if(!cell||cell.v===undefined||cell.v===null||cell.v==="")return "";if(cell.t==="d"&&cell.v instanceof Date)return cell.v.toISOString().slice(0,10);if(typeof cell.v==="number"){const d=XLSX.SSF.parse_date_code(cell.v);if(d)return String(d.y).padStart(4,"0")+"-"+String(d.m).padStart(2,"0")+"-"+String(d.d).padStart(2,"0");}return excelCellText(cell);}
+function readDataSheet(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error("Không đọc được tệp Excel."));reader.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:"array",cellDates:true}),ws=wb.Sheets["Data"];if(!ws)throw new Error("Không tìm thấy sheet Data.");const range=XLSX.utils.decode_range(ws["!ref"]||"A1:A1");const aliases={customer:"Tên khách hàng",code:"Mã KH",parcel:"Thửa đất số",ward:"Phường/Xã",district:"Quận/Huyện",province:"Tỉnh/Thành phố",area:"Diện tích",valuation:"Giá trị định giá",notice:"Số thông báo định giá",valuation_date:"Ngày định giá",price:"Giá chào bán",received_date:"Ngày AMC TT/Nhận TS",source:"Nguồn TS",team:"Miền",sale:"Tên Sale"};let header=-1,cols={};for(let r=range.s.r;r<=Math.min(range.e.r,range.s.r+30);r++){let found={};for(let c=range.s.c;c<=range.e.c;c++){const v=excelCellText(ws[XLSX.utils.encode_cell({r,c})]).replace(/\s+/g," ").trim();for(const [k,n] of Object.entries(aliases))if(v===n)found[k]=c;}if(found.code!==undefined&&found.customer!==undefined){header=r;cols=found;break;}}if(header<0)throw new Error("Không tìm thấy dòng tiêu đề Mã KH trong sheet Data.");const required=["code","customer","parcel","ward","district","province","area","price"],missing=required.filter(k=>cols[k]===undefined);if(missing.length)throw new Error("Thiếu cột bắt buộc: "+missing.join(", "));const rows=[];for(let r=header+1;r<=range.e.r;r++){const get=k=>cols[k]===undefined?"":excelCellText(ws[XLSX.utils.encode_cell({r,c:cols[k]})],k==="code");const date=k=>cols[k]===undefined?"":excelDate(ws[XLSX.utils.encode_cell({r,c:cols[k]})]);const row={customer_code:get("code"),customer:get("customer"),parcel:get("parcel"),ward:get("ward"),district:get("district"),province:get("province"),area:get("area"),valuation:get("valuation"),notice:get("notice"),valuation_date:date("valuation_date"),price:get("price"),received_date:date("received_date"),source:get("source"),team:get("team"),sale:get("sale")};if(Object.values(row).some(v=>String(v||"").trim()!==""))rows.push(row);}resolve(rows);}catch(err){reject(err);}};reader.readAsArrayBuffer(file);});}
+$("previewExcelBtn").addEventListener("click",async()=>{const file=$("excelFile").files[0];pendingExcelRows=[];$("uploadExcelBtn").disabled=true;$("excelPreview").innerHTML="";if(!file){$("excelImportStatus").textContent="Hãy chọn file Excel trước.";return;}$("excelImportStatus").textContent="Đang đọc riêng sheet Data...";try{const rows=await readDataSheet(file),seen=new Set(),duplicates=new Set();let missing=0;rows.forEach(r=>{const k=String(r.customer_code||"").trim();if(!k)missing++;if(seen.has(k))duplicates.add(k);seen.add(k);});if(!rows.length)throw new Error("Sheet Data không có dữ liệu.");if(missing||duplicates.size)throw new Error("Có "+missing+" dòng thiếu Mã KH và "+duplicates.size+" Mã KH trùng.");pendingExcelRows=rows;$("excelImportStatus").textContent="Đã đọc "+rows.length+" dòng; "+seen.size+" Mã KH duy nhất. Column1 và các sheet khác đã bỏ qua.";$("excelPreview").innerHTML="<b>Xem trước 5/"+rows.length+" dòng</b><div class='table-wrap'><table style='min-width:900px'><thead><tr><th>Mã KH</th><th>Khách hàng</th><th>Thửa đất</th><th>Phường/Xã</th><th>Tỉnh/TP</th><th>Diện tích</th><th>Giá chào bán</th></tr></thead><tbody>"+rows.slice(0,5).map(r=>"<tr><td>"+esc(r.customer_code)+"</td><td>"+esc(r.customer)+"</td><td>"+esc(r.parcel)+"</td><td>"+esc(r.ward)+"</td><td>"+esc(r.province)+"</td><td>"+esc(r.area)+"</td><td>"+esc(r.price)+"</td></tr>").join("")+"</tbody></table></div>";$("uploadExcelBtn").disabled=false;}catch(err){$("excelImportStatus").textContent=err.message||"Không thể đọc file.";}}); 
+$("uploadExcelBtn").addEventListener("click",async()=>{if(userRole!=="admin"||!pendingExcelRows.length)return;if(!confirm("Xác nhận nhập "+pendingExcelRows.length+" bất động sản từ sheet Data?"))return;$("uploadExcelBtn").disabled=true;$("previewExcelBtn").disabled=true;$("excelImportStatus").textContent="Đang nhập dữ liệu lên Supabase...";try{const {data,error}=await sb.functions.invoke("import-properties",{body:{rows:pendingExcelRows}});if(error)throw error;if(!data)throw new Error("Không nhận được kết quả từ máy chủ.");$("excelImportStatus").textContent="Hoàn tất: "+data.inserted+" mới, "+data.updated+" cập nhật, "+data.skipped+" chưa nhập / lỗi.";if(data.errors&&data.errors.length)$("excelPreview").innerHTML="<b>Chi tiết cần kiểm tra</b><ul>"+data.errors.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>";const {data:sessionData}=await sb.auth.getSession();if(sessionData.session)await enterApp(sessionData.session);}catch(err){$("excelImportStatus").textContent="Nhập chưa thành công: "+(err.message||String(err));}finally{$("previewExcelBtn").disabled=false;$("uploadExcelBtn").disabled=pendingExcelRows.length===0;}});
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
 </script></body></html>
