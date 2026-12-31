@@ -138,7 +138,7 @@ async function loadPublicGuest(){
   $("loginPanel").hidden=true;$("appMain").hidden=false;$("appFooter").hidden=false;
   $("logoutBtn").hidden=true;$("adminLoginBtn").hidden=false;
   $("roleLabel").textContent="Chế độ khách";
-  $("excelImportPanel").hidden=true;
+  $("excelImportPanel").hidden=true;$("excelImportPanel").style.display="none";
   $("team").closest(".field").style.display="none";$("sale").closest(".field").style.display="none";
   refreshFilters();render();
   const shared=new URL(location.href).searchParams.get("asset");if(shared)showDetail(shared,false);
@@ -155,7 +155,7 @@ async function enterApp(session){
   document.body.classList.toggle("guest-mode",userRole!=="admin");
   $("loginPanel").hidden=true;$("appMain").hidden=false;$("appFooter").hidden=false;$("logoutBtn").hidden=false;
   $("roleLabel").textContent=userRole==="admin"?"Đang đăng nhập: Admin":"Đang đăng nhập: Khách";
-  $("excelImportPanel").hidden=userRole!=="admin";
+  $("excelImportPanel").hidden=userRole!=="admin";$("excelImportPanel").style.display=userRole==="admin"?"":"none";
   $("team").closest(".field").style.display=userRole==="admin"?"":"none";
   $("sale").closest(".field").style.display=userRole==="admin"?"":"none";
   refreshFilters();render();
