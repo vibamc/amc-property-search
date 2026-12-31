@@ -183,7 +183,7 @@ $("installBtn").addEventListener("click",async()=>{if(!deferredInstall){alert("H
 
 function excelCellText(cell){
   if(!cell || cell.v===undefined || cell.v===null) return "";
-  if(cell.w!==undefined && cell.w!==null) return String(cell.w).trim();
+  if(preserveFormat && cell.w!==undefined && cell.w!==null) return String(cell.w).trim();
   return String(cell.v).trim();
 }
 function excelDate(cell){
