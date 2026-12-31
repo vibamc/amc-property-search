@@ -226,7 +226,7 @@ function readDataSheet(file){
         if(missing.length) throw new Error("Thiếu cột bắt buộc: "+missing.join(", "));
         const rows=[];
         for(let r=headerRow+1;r<=range.e.r;r++){
-          const get=k=>cols[k]===undefined?"":excelCellText(ws[XLSX.utils.encode_cell({r,c:cols[k]})]);
+          const get=k=>cols[k]===undefined?"":excelCellText(ws[XLSX.utils.encode_cell({r,c:cols[k]})],k==="code");
           const date=k=>cols[k]===undefined?"":excelDate(ws[XLSX.utils.encode_cell({r,c:cols[k]})]);
           const row={
             customer_code:get("code"),customer:get("customer"),parcel:get("parcel"),ward:get("ward"),
