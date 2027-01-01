@@ -22,7 +22,7 @@ main{max-width:1320px;margin:18px auto;padding:0 16px 35px}.stats{display:grid;g
 .empty{text-align:center;padding:30px 15px;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:12px}
 footer{font-size:12px;color:var(--muted);text-align:center;padding:10px 16px 24px}body.guest-mode .internal-col{display:none!important}#excelImportPanel[hidden]{display:none!important}
 .notice{background:#fff8e6;border:1px solid #f1d58a;color:#6b4e0b;padding:11px 13px;border-radius:10px;font-size:12px;margin-bottom:14px}
-dialog{border:0;border-radius:16px;padding:0;width:min(650px,calc(100% - 24px));max-height:88vh;box-shadow:0 20px 60px #10243c55}dialog::backdrop{background:#10243c88}.modal-head{background:var(--navy);color:white;padding:16px 18px;display:flex;justify-content:space-between;gap:10px}.modal-head h2{font-size:18px;margin:0}.close{border:0;background:#ffffff22;color:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}.modal-body{padding:16px 18px;overflow:auto}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.detail{padding:10px;background:#f6f8fb;border-radius:9px;min-width:0}.detail small{display:block;color:var(--muted);font-size:11px}.detail b{display:block;overflow-wrap:anywhere}.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+dialog{border:0;border-radius:16px;padding:0;width:min(650px,calc(100% - 24px));max-height:88vh;box-shadow:0 20px 60px #10243c55}dialog::backdrop{background:#10243c88}.modal-head{background:var(--navy);color:white;padding:16px 18px;display:flex;justify-content:space-between;gap:10px}.modal-head h2{font-size:18px;margin:0}.close{border:0;background:#ffffff22;color:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}.modal-body{padding:16px 18px;overflow:auto}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.detail{padding:10px;background:#f6f8fb;border-radius:9px;min-width:0}.detail small{display:block;color:var(--muted);font-size:11px}.detail b{display:block;overflow-wrap:anywhere}.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.merged-info{margin-top:16px;padding:13px;background:#eef4fa;border:1px solid #d9e4ef;border-radius:10px}.merged-info h3{font-size:15px;margin:0 0 8px}.merged-item{padding:9px 0;border-top:1px solid #d5e0ea;font-size:13px}.merged-item:first-of-type{border-top:0}.merged-item b{display:block;margin-bottom:3px}.merged-item p{margin:3px 0;color:var(--muted)}
 @media(max-width:850px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){header{padding:15px}.headrow{align-items:flex-start}.install{font-size:12px;padding:8px}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:21px}.panel{padding:12px}.filters{grid-template-columns:1fr 1fr}.table-wrap{display:none}.cards{display:block}.count{margin-left:0}.results-head{align-items:flex-start}.detail-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:380px){.filters{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}.detail-grid{grid-template-columns:1fr}}
@@ -50,7 +50,7 @@ dialog{border:0;border-radius:16px;padding:0;width:min(650px,calc(100% - 24px));
 <div class="results-head"><div><strong id="resultCount">Đang tải...</strong><div class="hint">Chạm vào tài sản để xem chi tiết hoặc nhấn ♥ để lưu yêu thích.</div></div><span class="hint">Dữ liệu Excel AMC</span></div>
 <div class="table-wrap"><table><thead><tr><th>STT</th><th>Tỉnh / Thành phố</th><th>Quận / Huyện</th><th>Phường / Xã</th><th>Khách hàng</th><th>Thửa đất</th><th>Diện tích</th><th>Giá chào</th><th class="internal-col">Sale</th><th>♥</th></tr></thead><tbody id="tbody"></tbody></table></div><div class="cards" id="cards"></div>
 </section></main><footer id="appFooter" hidden>AMC Property Search · Phiên bản web app · Tương thích điện thoại và máy tính</footer>
-<dialog id="detailDialog"><div class="modal-head"><h2 id="modalTitle">Chi tiết tài sản</h2><button class="close" id="closeModal">Đóng ✕</button></div><div class="modal-body"><div class="detail-grid" id="detailGrid"></div><div class="modal-actions"><button class="btn primary" id="modalFav">♡ Thêm yêu thích</button><button class="btn secondary" id="shareBtn">Chia sẻ tài sản</button></div></div></dialog>
+<dialog id="detailDialog"><div class="modal-head"><h2 id="modalTitle">Chi tiết tài sản</h2><button class="close" id="closeModal">Đóng ✕</button></div><div class="modal-body"><div class="detail-grid" id="detailGrid"></div><section id="mergedInfo" class="merged-info" hidden></section><div class="modal-actions"><button class="btn primary" id="modalFav">♡ Thêm yêu thích</button><button class="btn secondary" id="shareBtn">Chia sẻ tài sản</button></div></div></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
@@ -85,7 +85,7 @@ function fill(id,items,label,keep=true){const el=$(id),old=keep?el.value:"";el.i
 const FILTER_IDS=["province","team","sale","district"];
 const FILTER_FIELD={province:"province",team:"team",sale:"sale",district:"district"};
 function rowsMatchingFilters(exceptId=null){
-  return DATA.filter(x=>FILTER_IDS.every(id=>{
+  return DATA.filter(x=>!isMergedChild(x)&&FILTER_IDS.every(id=>{
     if(id===exceptId)return true;
     const selected=$(id).value;
     return !selected||x[FILTER_FIELD[id]]===selected;
@@ -104,14 +104,45 @@ FILTER_IDS.forEach(id=>$(id).addEventListener("change",()=>{refreshFilters();ren
 ["keyword","minArea","maxArea","minPrice","maxPrice"].forEach(id=>$(id).addEventListener(id==="keyword"?"input":"change",render));
 function filtered(){let p=$("province").value,t=$("team").value,d=$("district").value,s=$("sale").value,k=norm($("keyword").value);
 let amin=num($("minArea").value),amax=num($("maxArea").value),pmin=num($("minPrice").value),pmax=num($("maxPrice").value);
-return DATA.filter(x=>{if(p&&x.province!==p)return false;if(t&&x.team!==t)return false;if(d&&x.district!==d)return false;if(s&&x.sale!==s)return false;
+return DATA.filter(x=>{if(isMergedChild(x))return false;if(p&&x.province!==p)return false;if(t&&x.team!==t)return false;if(d&&x.district!==d)return false;if(s&&x.sale!==s)return false;
 if(k&&!norm([x.customer,x.parcel,x.ward,x.district,x.province,x.sale].join(" ")).includes(k))return false;
 let a=num(x.area),v=num(x.price);if(amin!==null&&(a===null||a<amin))return false;if(amax!==null&&(a===null||a>amax))return false;if(pmin!==null&&(v===null||v<pmin))return false;if(pmax!==null&&(v===null||v>pmax))return false;return true;});}
 function toggleFavorite(id){if(favorites.has(id))favorites.delete(id);else favorites.add(id);saveFavorites();render();}
+function isMergedChild(x){return /hợp khối/i.test(String(x.area||""))||/hợp khối/i.test(String(x.valuation||""));}
+function parcelRefs(x){const s=String(x.parcel||"");const out=[];const re=/(?:thửa(?:\\s+đất)?(?:\\s+số)?|lô)\\s*[:.]?\\s*([A-Za-z0-9-]+)/gi;let m;while((m=re.exec(s))!==null)out.push(m[1].toLocaleLowerCase("vi"));return out;}
+function sameCustomer(a,b){return norm(a.customer)===norm(b.customer)&&!!norm(a.customer);}
+function mergedChildrenFor(master){
+ const children=DATA.filter(isMergedChild),out=[];
+ for(const child of children){
+  let parent=null;
+  const explicit=String(child.price||"").match(/^hợp thửa\\s+(.+)$/i);
+  if(explicit){
+   const target=explicit[1].trim().toLocaleLowerCase("vi");
+   parent=DATA.find(p=>!isMergedChild(p)&&sameCustomer(p,child)&&parcelRefs(p).some(ref=>ref===target||ref.endsWith(target)));
+  }else{
+   // Most "Hợp khối" rows belong to the sole active parcel of the same customer in the same locality.
+   let candidates=DATA.filter(p=>!isMergedChild(p)&&sameCustomer(p,child)&&norm(p.province)===norm(child.province)&&norm(p.district)===norm(child.district)&&norm(p.ward)===norm(child.ward));
+   if(candidates.length>1){
+    const sheetNo=s=>{const m=String(s||"").match(/tờ\\s*bản\\s*đồ\\s*số\\s*[:.]?\\s*([0-9]+)/i);return m?m[1]:"";};
+    const childSheet=sheetNo(child.parcel);const narrowed=candidates.filter(p=>childSheet&&sheetNo(p.parcel)===childSheet);if(narrowed.length===1)candidates=narrowed;
+   }
+   if(candidates.length===1)parent=candidates[0];
+  }
+  // The one known cross-customer consolidation: parcel 104 (Nguyễn Ngọc Đạt) joins parcel 103 (Nguyễn Ngọc Huỳnh Như).
+  if(!parent&&/nguyễn ngọc đạt/i.test(String(child.customer||""))){
+   parent=DATA.find(p=>!isMergedChild(p)&&/nguyễn ngọc huỳnh như/i.test(String(p.customer||""))&&norm(p.province)===norm(child.province)&&parcelRefs(p).includes("103"));
+  }
+  if(parent&&parent.id===master.id)out.push(child);
+ }
+ return out;
+}
 function showDetail(id,updateUrl=true){const x=DATA.find(a=>a.id===id);if(!x)return;currentAsset=id;
 $("modalTitle").textContent=x.customer||"Chi tiết tài sản";
 const fields=[["Tỉnh / Thành phố",x.province],["Quận / Huyện",x.district],["Phường / Xã",x.ward],["Tên khách hàng",x.customer],["Thửa đất số",x.parcel],["Diện tích",areaFmt(x.area)],["Giá chào bán",money(x.price)],...(userRole==="admin"?[["Miền quản lý",x.team],["Sale phụ trách",x.sale],["Nguồn tài sản",x.source],["Giá trị định giá",money(x.valuation)],["Ngày định giá",x.valuationDate],["Số thông báo định giá",x.notice],["Ngày AMC nhận tài sản",x.receivedDate]]:[])];
 $("detailGrid").innerHTML=fields.filter(f=>f[1]).map(f=>`<div class="detail"><small>${esc(f[0])}</small><b>${esc(f[1])}</b></div>`).join("");
+const merged=mergedChildrenFor(x),mergedBox=$("mergedInfo");
+mergedBox.hidden=merged.length===0;
+mergedBox.innerHTML=merged.length?'<h3>Tài sản gộp từ '+(merged.length+1)+' thửa (gồm thửa này)</h3>'+merged.map((m,i)=>'<div class="merged-item"><b>Thửa gộp '+(i+1)+(m.customer_code?' · Mã KH '+esc(m.customer_code):'')+'</b><p>'+esc(m.customer||"Chưa có tên")+'</p><p>'+esc(m.parcel||"Chưa có thông tin thửa")+'</p><p>'+esc([m.ward,m.district,m.province].filter(Boolean).join(" · "))+'</p><p>Diện tích: '+esc(areaFmt(m.area))+'</p></div>').join(""):'';
 $("modalFav").textContent=favorites.has(id)?"♥ Đã yêu thích":"♡ Thêm yêu thích";$("modalFav").className=favorites.has(id)?"btn gold":"btn primary";
 if(updateUrl){const u=new URL(location.href);u.searchParams.set("asset",id);history.replaceState({}, "",u);}
 $("detailDialog").showModal();}
@@ -134,7 +165,7 @@ let keys=userRole==="admin"?["n","province","district","ward","customer","parcel
 let csv=[cols,...rows.map((x,i)=>keys.map(k=>k==="n"?i+1:(x[k]??"")))].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
 let blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
 $("exportBtn").addEventListener("click",()=>downloadCSV(filtered(),"AMC_ket_qua_tra_cuu.csv"));
-$("exportFavBtn").addEventListener("click",()=>downloadCSV(DATA.filter(x=>favorites.has(x.id)),"AMC_tai_san_yeu_thich.csv"));
+$("exportFavBtn").addEventListener("click",()=>downloadCSV(DATA.filter(x=>!isMergedChild(x)&&favorites.has(x.id)),"AMC_tai_san_yeu_thich.csv"));
 async function loadPublicGuest(){
   userRole="guest";
   const result=await sb.from("guest_properties").select("*").order("province",{ascending:true});
