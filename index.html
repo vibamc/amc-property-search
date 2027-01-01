@@ -33,7 +33,7 @@ dialog{border:0;border-radius:16px;padding:0;width:min(650px,calc(100% - 24px));
 <section id="resetPanel" class="panel" style="display:none;max-width:440px;margin:28px auto;padding:22px"><h2>Đặt mật khẩu mới</h2><form id="resetForm"><div class="field"><label for="newPassword">Mật khẩu mới</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required></div><div class="field" style="margin-top:10px"><label for="confirmPassword">Nhập lại mật khẩu mới</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></div><div class="actions"><button class="btn primary" type="submit">Lưu mật khẩu mới</button></div><p id="resetMessage" class="hint" role="status"></p></form></section>
 <main id="appMain" hidden>
 <div class="notice"><b>Lưu ý:</b> Chỉ tài khoản được cấp quyền mới có thể đăng nhập. Khách chỉ xem thông tin chào bán; Admin được xem đầy đủ dữ liệu nội bộ.</div>
-<section id="excelImportPanel" class="panel" hidden><h2>Đồng bộ dữ liệu Google Sheets (chỉ dành cho Admin)</h2><p class="hint">Nguồn: Google Sheets · Sheet <b>Data</b> · 583 bản ghi dự kiến · Khóa duy nhất <b>Mã KH</b>.</p><div class="actions"><button class="btn secondary" id="previewExcelBtn" type="button" onclick="if(typeof previewGoogleSheet==='function'){previewGoogleSheet()}else{document.getElementById('excelImportStatus').textContent='Lỗi khởi chạy JavaScript. Vui lòng tải lại trang.';}">Đọc và kiểm tra Google Sheets</button><button class="btn primary" id="uploadExcelBtn" type="button" disabled>Đồng bộ dữ liệu vào hệ thống</button></div><div id="excelImportStatus" class="hint" role="status" style="margin-top:10px"></div><div id="excelPreview" style="margin-top:10px;overflow:auto"></div></section>
+<section id="excelImportPanel" class="panel" hidden><h2>Đồng bộ dữ liệu Google Sheets (chỉ dành cho Admin)</h2><p class="hint">Nguồn: Google Sheets · Sheet <b>Data</b> · 583 bản ghi dự kiến · Khóa duy nhất <b>Mã KH</b>.</p><div class="actions"><button class="btn secondary" id="previewExcelBtn" type="button" onclick="if(typeof previewGoogleSheet==='function'){previewGoogleSheet()}else{document.getElementById('excelImportStatus').textContent='Lỗi khởi chạy JavaScript. Vui lòng tải lại trang.';}">Đọc và kiểm tra Google Sheets</button><button class="btn primary" id="uploadExcelBtn" type="button" disabled onclick="if(typeof syncGoogleSheet==='function'){syncGoogleSheet()}else{document.getElementById('excelImportStatus').textContent='Lỗi khởi chạy chức năng đồng bộ. Vui lòng tải lại trang.';}">Đồng bộ dữ liệu vào hệ thống</button></div><div id="excelImportStatus" class="hint" role="status" style="margin-top:10px"></div><div id="excelPreview" style="margin-top:10px;overflow:auto"></div></section>
 <section class="stats"><div class="stat"><b id="totalCount">—</b><span>Tổng tài sản</span><span class="stat-extra" id="valuationTotal">GTĐG: —</span></div><div class="stat"><b id="provinceCount">—</b><span>Tỉnh / thành phố</span></div><div class="stat"><b id="favoriteCount">0</b><span>Tài sản yêu thích</span></div></section>
 <section class="panel"><h2>Bộ lọc tra cứu</h2><div class="filters">
 <div class="field"><label for="province">Tỉnh / Thành phố</label><select id="province"></select></div>
@@ -192,12 +192,14 @@ async function previewGoogleSheet(){
  $("uploadExcelBtn").disabled=false;
  }catch(err){$("excelImportStatus").textContent="Kiểm tra Google Sheets chưa thành công: "+(err.message||String(err));}finally{$("previewExcelBtn").disabled=false;}
 }
-$("uploadExcelBtn").addEventListener("click",async()=>{
- if(userRole!=="admin"||$("uploadExcelBtn").disabled)return;
+async function syncGoogleSheet(){
+ if(userRole!=="admin"){$("excelImportStatus").textContent="Chỉ Admin mới được đồng bộ.";return;}
+ if($("uploadExcelBtn").disabled){$("excelImportStatus").textContent="Vui lòng đọc và kiểm tra Google Sheets thành công trước.";return;}
  if(!confirm("Xác nhận đồng bộ 583 bản ghi từ Google Sheets / Data? Dữ liệu sẽ được đối chiếu theo Mã KH."))return;
- $("uploadExcelBtn").disabled=true;$("previewExcelBtn").disabled=true;$("excelImportStatus").textContent="Đang đồng bộ dữ liệu từ Google Sheets...";
+ $("uploadExcelBtn").disabled=true;$("previewExcelBtn").disabled=true;$("excelImportStatus").textContent="Đã xác nhận. Đang đồng bộ dữ liệu từ Google Sheets...";
  try{const data=await sendExcelToServer("sheet-import");$("excelImportStatus").textContent="Hoàn tất: "+data.inserted+" mới, "+data.updated+" cập nhật, "+data.skipped+" chưa nhập / lỗi.";if(data.errors&&data.errors.length)$("excelPreview").innerHTML="<b>Chi tiết cần kiểm tra</b><ul>"+data.errors.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>";const {data:sessionData}=await sb.auth.getSession();if(sessionData.session)await enterApp(sessionData.session);
  }catch(err){$("excelImportStatus").textContent="Đồng bộ chưa thành công: "+(err.message||String(err));}finally{$("previewExcelBtn").disabled=false;$("uploadExcelBtn").disabled=false;}
-});
+}
+
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
 </script></body></html>
