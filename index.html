@@ -109,13 +109,13 @@ if(k&&!norm([x.customer,x.parcel,x.ward,x.district,x.province,x.sale].join(" "))
 let a=num(x.area),v=num(x.price);if(amin!==null&&(a===null||a<amin))return false;if(amax!==null&&(a===null||a>amax))return false;if(pmin!==null&&(v===null||v<pmin))return false;if(pmax!==null&&(v===null||v>pmax))return false;return true;});}
 function toggleFavorite(id){if(favorites.has(id))favorites.delete(id);else favorites.add(id);saveFavorites();render();}
 function isMergedChild(x){return /hợp khối/i.test(String(x.area||""))||/hợp khối/i.test(String(x.valuation||""));}
-function parcelRefs(x){const s=String(x.parcel||"");const out=[];const re=/(?:thửa(?:\\s+đất)?(?:\\s+số)?|lô)\\s*[:.]?\\s*([A-Za-z0-9-]+)/gi;let m;while((m=re.exec(s))!==null)out.push(m[1].toLocaleLowerCase("vi"));return out;}
+function parcelRefs(x){const s=String(x.parcel||"");const out=[];const re=/(?:thửa(?:\s+đất)?(?:\s+số)?|lô)\s*[:.]?\s*([A-Za-z0-9-]+)/gi;let m;while((m=re.exec(s))!==null)out.push(m[1].toLocaleLowerCase("vi"));return out;}
 function sameCustomer(a,b){return norm(a.customer)===norm(b.customer)&&!!norm(a.customer);}
 function mergedChildrenFor(master){
  const children=DATA.filter(isMergedChild),out=[];
  for(const child of children){
   let parent=null;
-  const explicit=String(child.price||"").match(/^hợp thửa\\s+(.+)$/i);
+  const explicit=String(child.price||"").match(/^hợp thửa\s+(.+)$/i);
   if(explicit){
    const target=explicit[1].trim().toLocaleLowerCase("vi");
    parent=DATA.find(p=>!isMergedChild(p)&&sameCustomer(p,child)&&parcelRefs(p).some(ref=>ref===target||ref.endsWith(target)));
@@ -123,7 +123,7 @@ function mergedChildrenFor(master){
    // Most "Hợp khối" rows belong to the sole active parcel of the same customer in the same locality.
    let candidates=DATA.filter(p=>!isMergedChild(p)&&sameCustomer(p,child)&&norm(p.province)===norm(child.province)&&norm(p.district)===norm(child.district)&&norm(p.ward)===norm(child.ward));
    if(candidates.length>1){
-    const sheetNo=s=>{const m=String(s||"").match(/tờ\\s*bản\\s*đồ\\s*số\\s*[:.]?\\s*([0-9]+)/i);return m?m[1]:"";};
+    const sheetNo=s=>{const m=String(s||"").match(/tờ\s*bản\s*đồ\s*số\s*[:.]?\s*([0-9]+)/i);return m?m[1]:"";};
     const childSheet=sheetNo(child.parcel);const narrowed=candidates.filter(p=>childSheet&&sheetNo(p.parcel)===childSheet);if(narrowed.length===1)candidates=narrowed;
    }
    if(candidates.length===1)parent=candidates[0];
